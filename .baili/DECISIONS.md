@@ -52,3 +52,7 @@
 - **终验结果**：`pwsh -NoProfile -File scripts/check.ps1` 退出码 `0`（`ALL CHECKS PASSED`），10 个测试包全部 `< 0.25s` 通过，`CGO_ENABLED=0` 静态构建与核心 CLI 链路冒烟（`--version`、`kubectl-kf --help`、`--print-only`、`__complete`、`cache info`）全部通过。
 - **永久护栏**：`scripts/check.{ps1,sh}`（`gofmt` + `internal/` 禁 `os.Exit` + 包依赖边界 + `go vet` + `go test` + 静态构建）、全部 9 组 `internal/*` 测试、`krew/manifest_test.go` YAML 与字段校验。
 - **待拍板事项**：开源协议 `LICENSE` 待用户确认（MIT / Apache-2.0 / GPL-3.0）；Git 提交流程与 `.gitignore` 增量更新待用户确认。
+
+### [2026-12-26] 永久护栏：修复 `-A` 前置导致 `kubectl` 插件解析报错与 Windows CRLF 换行问题
+- **根因**：首次 GitHub Actions CI（run `51941281575`）抓出两处跨平台/真集群问题：① `runner.ScopeArgs` 把子命令级 `-A` 放在 `get` 之前，触发 `kubectl` 报错 `flags cannot be placed before plugin name: --context`（4 个 `kind` 版本 100% 复现）；② Windows Runner 默认 `autocrlf=true` 将源码转为 CRLF，导致 `gofmt -l .` 失败。
+- **新增护栏**：① 新增 [`.gitattributes`](../.gitattributes)（`* text=auto eol=lf`、`*.ps1 text eol=crlf`）；② 将 `-A` 全部后置到 `get`/`describe` 动词之后，并新增 `TestBuildResourceArgsAllNamespacesAfterVerb`、`TestRunCleanSummaryPlacesAllNamespacesAfterGet` 与 `kf -A po --print-only` 回归断言。

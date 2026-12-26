@@ -19,11 +19,54 @@ func TestScopeArgsMutualExclusion(t *testing.T) {
 		t.Fatalf("cluster-scoped ScopeArgs = %v, want %v", got, want)
 	}
 
-	// All-namespaces takes precedence over -n.
+	// All-namespaces omits both -n and -A from root ScopeArgs (-A goes after the kubectl verb).
 	got = ScopeArgs(ContextFlags{Context: "dev", Namespace: "pay", AllNamespaces: true, Namespaced: true})
-	want = []string{"--context", "dev", "-A"}
+	want = []string{"--context", "dev"}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("all-namespaces ScopeArgs = %v, want %v", got, want)
+	}
+}
+
+func TestBuildResourceArgsAllNamespacesAfterVerb(t *testing.T) {
+	t.Parallel()
+
+	sc := ContextFlags{Context: "dev", Namespace: "pay", AllNamespaces: true, Namespaced: true}
+	actions := []struct {
+		action syntax.Action
+		verb   string
+	}{
+		{syntax.ActionList, "get"},
+		{syntax.ActionWide, "get"},
+		{syntax.ActionWatch, "get"},
+		{syntax.ActionLike, "get"},
+		{syntax.ActionDescribe, "describe"},
+		{syntax.ActionYAML, "get"},
+		{syntax.ActionJSON, "get"},
+	}
+
+	for _, tc := range actions {
+		t.Run(string(tc.action), func(t *testing.T) {
+			t.Parallel()
+			args, err := BuildResourceArgs(sc, "pods", "", tc.action, nil, "", nil)
+			if err != nil {
+				t.Fatalf("BuildResourceArgs(%s) error: %v", tc.action, err)
+			}
+			verbIdx, allIdx := -1, -1
+			for i, a := range args {
+				if a == tc.verb && verbIdx == -1 {
+					verbIdx = i
+				}
+				if a == "-A" {
+					allIdx = i
+				}
+				if a == "-n" {
+					t.Fatalf("BuildResourceArgs(%s) must not include -n when AllNamespaces=true: %v", tc.action, args)
+				}
+			}
+			if verbIdx == -1 || allIdx <= verbIdx {
+				t.Fatalf("BuildResourceArgs(%s) must place -A after %q, got: %v", tc.action, tc.verb, args)
+			}
+		})
 	}
 }
 

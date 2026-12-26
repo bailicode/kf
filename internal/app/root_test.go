@@ -161,6 +161,20 @@ func TestPrintOnlyAndScoping(t *testing.T) {
 	if code != 0 || !strings.Contains(stdout.String(), "-n pay logs -p --tail=50 api") {
 		t.Fatalf("print-only logs mismatch: code=%d stdout=%q", code, stdout.String())
 	}
+
+	// All-namespaces places -A strictly after get pods.
+	stdout.Reset()
+	code = Run(context.Background(), []string{"--print-only", "-A", "po"}, Options{
+		Argv0:      "kf",
+		Stdout:     &stdout,
+		Stderr:     &stderr,
+		Executor:   stub,
+		Getenv:     func(string) string { return "" },
+		NewFetcher: noFetcher,
+	})
+	if code != 0 || !strings.Contains(stdout.String(), "get pods -A") {
+		t.Fatalf("print-only -A po mismatch: code=%d stdout=%q", code, stdout.String())
+	}
 }
 
 func TestExitCodeFidelityAndExecFallback(t *testing.T) {

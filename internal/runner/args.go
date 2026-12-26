@@ -16,7 +16,9 @@ type ContextFlags struct {
 	Namespaced    bool
 }
 
-// ScopeArgs builds --kubeconfig / --context / -n (or -A) args while keeping -A and -n mutually exclusive.
+// ScopeArgs builds root-level kubectl scoping flags (--kubeconfig, --context, -n).
+// Subcommand-level -A (--all-namespaces) is appended after the verb by callers so kubectl
+// never misparses preceding flags as plugin-dispatch flags.
 func ScopeArgs(sc ContextFlags) []string {
 	var args []string
 	if sc.Kubeconfig != "" {
@@ -25,12 +27,8 @@ func ScopeArgs(sc ContextFlags) []string {
 	if sc.Context != "" {
 		args = append(args, "--context", sc.Context)
 	}
-	if sc.Namespaced {
-		if sc.AllNamespaces {
-			args = append(args, "-A")
-		} else if sc.Namespace != "" {
-			args = append(args, "-n", sc.Namespace)
-		}
+	if sc.Namespaced && !sc.AllNamespaces && sc.Namespace != "" {
+		args = append(args, "-n", sc.Namespace)
 	}
 	return args
 }
@@ -38,6 +36,7 @@ func ScopeArgs(sc ContextFlags) []string {
 // BuildResourceArgs translates a normalized resource command and resolved resource name into kubectl args.
 func BuildResourceArgs(sc ContextFlags, resourceName, target string, action syntax.Action, logs *syntax.LogsSpec, container string, rawArgs []string) ([]string, error) {
 	args := ScopeArgs(sc)
+	allNS := sc.Namespaced && sc.AllNamespaces
 
 	switch action {
 	case syntax.ActionList:
@@ -45,10 +44,16 @@ func BuildResourceArgs(sc ContextFlags, resourceName, target string, action synt
 		if target != "" {
 			args = append(args, target)
 		}
+		if allNS {
+			args = append(args, "-A")
+		}
 	case syntax.ActionWide:
 		args = append(args, "get", resourceName)
 		if target != "" {
 			args = append(args, target)
+		}
+		if allNS {
+			args = append(args, "-A")
 		}
 		args = append(args, "-o", "wide")
 	case syntax.ActionWatch:
@@ -56,24 +61,39 @@ func BuildResourceArgs(sc ContextFlags, resourceName, target string, action synt
 		if target != "" {
 			args = append(args, target)
 		}
+		if allNS {
+			args = append(args, "-A")
+		}
 		args = append(args, "-w")
 	case syntax.ActionLike:
 		args = append(args, "get", resourceName)
+		if allNS {
+			args = append(args, "-A")
+		}
 	case syntax.ActionDescribe:
 		args = append(args, "describe", resourceName)
 		if target != "" {
 			args = append(args, target)
+		}
+		if allNS {
+			args = append(args, "-A")
 		}
 	case syntax.ActionYAML:
 		args = append(args, "get", resourceName)
 		if target != "" {
 			args = append(args, target)
 		}
+		if allNS {
+			args = append(args, "-A")
+		}
 		args = append(args, "-o", "yaml")
 	case syntax.ActionJSON:
 		args = append(args, "get", resourceName)
 		if target != "" {
 			args = append(args, target)
+		}
+		if allNS {
+			args = append(args, "-A")
 		}
 		args = append(args, "-o", "json")
 	case syntax.ActionLogs, syntax.ActionTail, syntax.ActionTailf:

@@ -132,7 +132,11 @@ func RunClean(ctx context.Context, opts CleanOptions) (int, error) {
 		AllNamespaces: allNS,
 		Namespaced:    true,
 	})
-	getArgs := append(append([]string(nil), sc...), "get", "pods", "-o", "json")
+	getArgs := append(append([]string(nil), sc...), "get", "pods")
+	if allNS {
+		getArgs = append(getArgs, "-A")
+	}
+	getArgs = append(getArgs, "-o", "json")
 
 	if opts.PrintOnly {
 		_, _ = fmt.Fprintln(opts.Streams.Stdout, runner.FormatCommand(opts.Runtime.KubectlBin, getArgs))

@@ -300,3 +300,38 @@ func TestRunCleanSkipsTerminatingByDefault(t *testing.T) {
 		t.Fatalf("expected finalizer warning in stderr, got: %s", stderr.String())
 	}
 }
+
+func TestRunCleanSummaryPlacesAllNamespacesAfterGet(t *testing.T) {
+	t.Parallel()
+
+	exec := &fakeExecutor{
+		onCapture: func(args []string) ([]byte, []byte, int, error) {
+			return []byte(`{"items":[]}`), nil, 0, nil
+		},
+	}
+	var stdout, stderr bytes.Buffer
+	code, err := RunClean(context.Background(), CleanOptions{
+		Runtime:  config.Runtime{KubectlBin: "kubectl", Context: "kind-test"},
+		Streams:  runner.IO{Stdout: &stdout, Stderr: &stderr},
+		Executor: exec,
+	})
+	if err != nil || code != 0 {
+		t.Fatalf("RunClean summary failed: code=%d err=%v", code, err)
+	}
+	if len(exec.calls) != 1 {
+		t.Fatalf("expected 1 kubectl call, got %d: %+v", len(exec.calls), exec.calls)
+	}
+	args := exec.calls[0].args
+	getIdx, allIdx := -1, -1
+	for i, a := range args {
+		if a == "get" && getIdx == -1 {
+			getIdx = i
+		}
+		if a == "-A" {
+			allIdx = i
+		}
+	}
+	if getIdx == -1 || allIdx <= getIdx {
+		t.Fatalf("expected -A after get in clean summary call, got: %v", args)
+	}
+}
