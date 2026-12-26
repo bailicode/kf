@@ -1,0 +1,69 @@
+apiVersion: krew.googlecontainertools.github.com/v1alpha2
+kind: Plugin
+metadata:
+  name: kf
+spec:
+  version: "v0.1.0"
+  homepage: https://github.com/bailicode/kf
+  shortDescription: Fast, flow-preserving Kubernetes CLI with postfix action grammar
+  description: |
+    kf is a lightweight Kubernetes CLI wrapper that preserves terminal muscle memory
+    with postfix action syntax (e.g. `kf po api logs p 50`). It uses Aggregated
+    Discovery for arbitrary CRDs, enforces safe non-regex fuzzy matching (aborting on
+    ambiguity with exit code 3), keeps stdout strictly clean for pipes, and delegates
+    execution transparently to kubectl.
+  caveats: |
+    kf requires `kubectl` to be installed and available in your PATH.
+    You can also invoke it directly as `kf` by symlinking the binary.
+    Optional configuration lives at $XDG_CONFIG_HOME/kf/config.yaml.
+  platforms:
+    - selector:
+        matchLabels:
+          os: linux
+          arch: amd64
+      uri: https://github.com/bailicode/kf/releases/download/v0.1.0/kf_0.1.0_linux_amd64.tar.gz
+      sha256: REPLACE_WITH_LINUX_AMD64_SHA256
+      bin: kf
+      files:
+        - from: kf
+          to: .
+    - selector:
+        matchLabels:
+          os: linux
+          arch: arm64
+      uri: https://github.com/bailicode/kf/releases/download/v0.1.0/kf_0.1.0_linux_arm64.tar.gz
+      sha256: REPLACE_WITH_LINUX_ARM64_SHA256
+      bin: kf
+      files:
+        - from: kf
+          to: .
+    - selector:
+        matchLabels:
+          os: darwin
+          arch: amd64
+      uri: https://github.com/bailicode/kf/releases/download/v0.1.0/kf_0.1.0_darwin_amd64.tar.gz
+      sha256: REPLACE_WITH_DARWIN_AMD64_SHA256
+      bin: kf
+      files:
+        - from: kf
+          to: .
+    - selector:
+        matchLabels:
+          os: darwin
+          arch: arm64
+      uri: https://github.com/bailicode/kf/releases/download/v0.1.0/kf_0.1.0_darwin_arm64.tar.gz
+      sha256: REPLACE_WITH_DARWIN_ARM64_SHA256
+      bin: kf
+      files:
+        - from: kf
+          to: .
+    - selector:
+        matchLabels:
+          os: windows
+          arch: amd64
+      uri: https://github.com/bailicode/kf/releases/download/v0.1.0/kf_0.1.0_windows_amd64.zip
+      sha256: REPLACE_WITH_WINDOWS_AMD64_SHA256
+      bin: kf.exe
+      files:
+        - from: kf.exe
+          to: .

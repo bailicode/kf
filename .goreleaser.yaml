@@ -1,0 +1,50 @@
+version: 2
+
+project_name: kf
+
+builds:
+  - id: kf
+    main: ./cmd/kf
+    binary: kf
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - -s -w
+      - -X github.com/bailicode/kf/internal/app.Version={{.Version}}
+      - -X github.com/bailicode/kf/internal/app.Commit={{.ShortCommit}}
+      - -X github.com/bailicode/kf/internal/app.BuildDate={{.Date}}
+
+archives:
+  - id: default
+    formats:
+      - tar.gz
+    format_overrides:
+      - goos: windows
+        formats:
+          - zip
+    name_template: "kf_{{.Version}}_{{.Os}}_{{.Arch}}"
+    files:
+      - README.md
+
+checksum:
+  name_template: "checksums.txt"
+
+release:
+  github:
+    owner: bailicode
+    name: kf
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^chore:"

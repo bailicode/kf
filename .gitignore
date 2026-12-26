@@ -1,0 +1,19 @@
+# Binaries & build artifacts
+/kf
+/kf.exe
+/kubectl-kf
+/kubectl-kf.exe
+/dist/
+*.test
+coverage.out
+
+# Local secrets & env files
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# OS junk
+.DS_Store
+Thumbs.db
