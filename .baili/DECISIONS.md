@@ -56,3 +56,7 @@
 ### [2026-12-26] 永久护栏：修复 `-A` 前置导致 `kubectl` 插件解析报错与 Windows CRLF 换行问题
 - **根因**：首次 GitHub Actions CI（run `51941281575`）抓出两处跨平台/真集群问题：① `runner.ScopeArgs` 把子命令级 `-A` 放在 `get` 之前，触发 `kubectl` 报错 `flags cannot be placed before plugin name: --context`（4 个 `kind` 版本 100% 复现）；② Windows Runner 默认 `autocrlf=true` 将源码转为 CRLF，导致 `gofmt -l .` 失败。
 - **新增护栏**：① 新增 [`.gitattributes`](../.gitattributes)（`* text=auto eol=lf`、`*.ps1 text eol=crlf`）；② 将 `-A` 全部后置到 `get`/`describe` 动词之后，并新增 `TestBuildResourceArgsAllNamespacesAfterVerb`、`TestRunCleanSummaryPlacesAllNamespacesAfterGet` 与 `kf -A po --print-only` 回归断言。
+
+### [2026-12-26] CI 调整：macOS 改为交叉编译必验 + 手动触发实机
+- **根因**：Run `51942067757` 中 6 个已执行 Job（Ubuntu/Windows + 4 个 `kind` 版本）全部通过，唯一失败项 `Guardrails (macos-latest)` 因 GitHub 托管 macOS arm64 Runner 容量受限排队 15 分钟未被分配而取消，拖红整条流水线。
+- **决策**：自动 CI 保留 `ubuntu-latest` + `windows-latest` + 4 个 `kind` 版本，在 `ubuntu-latest` 强校验 `linux/arm64` 与 `darwin/{amd64,arm64}` 的 `CGO_ENABLED=0` 交叉编译；独立 `guardrails-macos` Job 仅在 `workflow_dispatch` 手动触发时运行。同时在 `.goreleaser.yaml` 开启 `prerelease: auto`。

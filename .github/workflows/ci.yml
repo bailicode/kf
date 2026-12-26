@@ -5,6 +5,7 @@ on:
     branches:
       - main
   pull_request:
+  workflow_dispatch:
 
 jobs:
   guardrails:
@@ -15,7 +16,6 @@ jobs:
       matrix:
         os:
           - ubuntu-latest
-          - macos-latest
           - windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -32,7 +32,7 @@ jobs:
         if: runner.os == 'Windows'
         run: pwsh -NoProfile -File scripts/check.ps1
 
-      - name: Verify static binary and read-only Alpine smoke test
+      - name: Verify static binary, cross-builds, and read-only Alpine smoke test
         if: runner.os == 'Linux'
         run: |
           CGO_ENABLED=0 go build -o kf ./cmd/kf
@@ -40,10 +40,28 @@ jobs:
             echo "ERROR: kf binary is not statically linked"
             exit 1
           fi
+          GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -o /tmp/kf-linux-arm64 ./cmd/kf
+          GOOS=darwin GOARCH=amd64 CGO_ENABLED=0 go build -o /tmp/kf-darwin-amd64 ./cmd/kf
+          GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 go build -o /tmp/kf-darwin-arm64 ./cmd/kf
+          rm -f /tmp/kf-linux-arm64 /tmp/kf-darwin-amd64 /tmp/kf-darwin-arm64
           docker run --rm --read-only --user 1000:1000 --network none \
             -v "$PWD/kf:/kf:ro" alpine:3 /kf --version
           docker run --rm --read-only --user 1000:1000 --network none \
             -v "$PWD/kf:/kf:ro" alpine:3 /kf --print-only -n pay po api logs p 20
+
+  guardrails-macos:
+    name: Guardrails (macos-latest)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Run strict check (macOS)
+        run: bash scripts/check.sh
 
   e2e-kind:
     name: E2E kind (${{ matrix.k8s }})
