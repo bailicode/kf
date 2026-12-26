@@ -1,3 +1,11 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/png/readme-banner-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="./assets/png/readme-banner-light.png">
+    <img alt="kf — Fast, flow-preserving Kubernetes CLI" src="./assets/png/readme-banner-dark.png" width="100%">
+  </picture>
+</p>
+
 # kf
 
 **Fast, flow-preserving Kubernetes CLI with postfix action grammar.**

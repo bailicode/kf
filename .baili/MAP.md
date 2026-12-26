@@ -25,6 +25,7 @@
 | `krew/` | Krew 插件清单模板与发布/CI YAML 自动化校验测试 | `kf.yaml`, `manifest_test.go` |
 | `.github/workflows/` | 三平台 CI 门禁 + `kind`（1.28/1.32/1.36/1.37）矩阵 + Tag GoReleaser 发布流水线 | `ci.yml`, `release.yml` |
 | `.goreleaser.yaml` | 多平台静态构建（`linux`/`darwin`/`windows` × `amd64`/`arm64`）与校验和发布配置 | `.goreleaser.yaml` |
+| `assets/` | 品牌视觉资产（「后置双楔」5 套自包含 SVG + 512px 图标与 GitHub 暗/亮横幅） | `svg/*.svg`, `png/*.png` |
 | `README.md` | 安装、用法速查表、退出码、可选配置、版本矩阵与开发门禁说明 | `README.md` |
 
 ## 核心链路

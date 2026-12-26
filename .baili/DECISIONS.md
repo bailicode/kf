@@ -60,3 +60,8 @@
 ### [2026-12-26] CI 调整：macOS 改为交叉编译必验 + 手动触发实机
 - **根因**：Run `51942067757` 中 6 个已执行 Job（Ubuntu/Windows + 4 个 `kind` 版本）全部通过，唯一失败项 `Guardrails (macos-latest)` 因 GitHub 托管 macOS arm64 Runner 容量受限排队 15 分钟未被分配而取消，拖红整条流水线。
 - **决策**：自动 CI 保留 `ubuntu-latest` + `windows-latest` + 4 个 `kind` 版本，在 `ubuntu-latest` 强校验 `linux/arm64` 与 `darwin/{amd64,arm64}` 的 `CGO_ENABLED=0` 交叉编译；独立 `guardrails-macos` Job 仅在 `workflow_dispatch` 手动触发时运行。同时在 `.goreleaser.yaml` 开启 `prerelease: auto`。
+
+### [2026-12-26] 品牌视觉落盘：选定「后置双楔（Postfix Wedge）」
+- **选型理由**：极简 2 块原语 + `19.4` 单位 V 形负空间切槽，双关抽象 `K` 与动词后置推进 `→`，彻底避开蓝色系、K8s 六边形/舵轮与黑框 `>_` 俗套，在 `16×16` 像素格与 1-Bit 单色下锐度极佳。
+- **色板**：曜石黑底 `#181B20→#0B0D10` + 信号朱橙 `#FF6B2B`（亮底 `#E04F16`）+ 冷白 `#F4F5F7` / 深墨 `#111318`。
+- **落盘路径**：`assets/svg/`（5 套自包含 SVG）、`assets/png/`（`readme-logo-512.png`、`readme-banner-{dark,light}.png`）及 `README.md` 自适应 `<picture>` 顶部横幅。
